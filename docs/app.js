@@ -54,19 +54,53 @@ function copyText(text) {
   return Promise.resolve()
 }
 
+/* ---------- copiar (com estados de carregando e falha) ---------- */
+const States = window.DarkMoonStates
+
+function clearCopyError(host) {
+  if (!host) return
+  const next = host.nextElementSibling
+  if (next && next.classList.contains("state")) next.remove()
+}
+
 document.querySelectorAll(".copy").forEach((btn) => {
-  btn.addEventListener("click", async () => {
+  const host = btn.closest(".codeblock")
+  const copy = async () => {
     const sel = btn.getAttribute("data-copy")
-    const source = document.querySelector(sel)
+    const source = sel ? document.querySelector(sel) : null
     if (!source) return
-    await copyText(source.innerText)
-    btn.textContent = "copiado"
-    btn.classList.add("done")
-    setTimeout(() => {
+    clearCopyError(host)
+    btn.disabled = true
+    btn.setAttribute("aria-busy", "true")
+    btn.textContent = "copiando…"
+    try {
+      await copyText(source.innerText)
+      btn.textContent = "copiado"
+      btn.classList.add("done")
+      setTimeout(() => {
+        btn.textContent = "copiar"
+        btn.classList.remove("done")
+      }, 1500)
+    } catch (err) {
       btn.textContent = "copiar"
-      btn.classList.remove("done")
-    }, 1500)
-  })
+      if (States && host) {
+        host.insertAdjacentElement(
+          "afterend",
+          States.createState("error", {
+            inline: true,
+            title: "Não foi possível copiar",
+            message: "O navegador bloqueou o acesso à área de transferência.",
+            details: err && err.message ? err.message : String(err),
+            action: { label: "Tentar de novo", onClick: () => copy() },
+          }),
+        )
+      }
+    } finally {
+      btn.disabled = false
+      btn.removeAttribute("aria-busy")
+    }
+  }
+  btn.addEventListener("click", copy)
 })
 
 /* ---------- reveal no scroll ---------- */
@@ -139,6 +173,41 @@ if (!reduceMotion) {
     { threshold: 0.4 },
   )
   document.querySelectorAll(".stat b").forEach((el) => counterIO.observe(el))
+}
+
+/* ---------- demo dos componentes de estado ---------- */
+const statesDemo = document.querySelector("[data-states-demo]")
+if (statesDemo && States) {
+  const errorCard = States.createState("error", {
+    title: "API indisponível",
+    message: "Não foi possível falar com o servidor local do Dark Moon.",
+    details: "GET http://127.0.0.1:8787/v1/runs → ECONNREFUSED",
+    action: {
+      label: "Tentar de novo",
+      onClick: () => {
+        const loading = States.createState("loading", {
+          title: "Reconectando",
+          message: "Tentando falar com 127.0.0.1:8787…",
+          rows: 2,
+        })
+        errorCard.replaceWith(loading)
+        setTimeout(() => loading.replaceWith(errorCard), 1400)
+      },
+    },
+  })
+  statesDemo.append(
+    States.createState("loading", {
+      title: "Carregando run",
+      message: "Lendo run.json e events.jsonl…",
+      rows: 3,
+    }),
+    States.createState("empty", {
+      title: "Nenhum run ainda",
+      message: "O histórico desta máquina está vazio. Dispare o primeiro run para vê-lo aqui.",
+      action: { label: "Rodar agora", href: "#quickstart" },
+    }),
+    errorCard,
+  )
 }
 
 typeTerminal()

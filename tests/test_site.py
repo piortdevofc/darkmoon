@@ -51,13 +51,15 @@ class SiteTest(unittest.TestCase):
         cls.httpd.server_close()
 
     def test_assets_paginas_e_links(self):
-        for name in ("index.html", "kore.html", "style.css", "app.js"):
+        for name in ("index.html", "kore.html", "runs.html", "style.css", "app.js", "states.js", "runs.js"):
             self.assertTrue(os.path.isfile(os.path.join(DOCS, name)), name)
 
         with open(os.path.join(DOCS, "index.html"), encoding="utf-8") as f:
             index = f.read()
         with open(os.path.join(DOCS, "kore.html"), encoding="utf-8") as f:
             kore = f.read()
+        with open(os.path.join(DOCS, "runs.html"), encoding="utf-8") as f:
+            runs = f.read()
 
         for needle in (
             "https://github.com/piortdevofc/darkmoon",
@@ -68,6 +70,8 @@ class SiteTest(unittest.TestCase):
             'id="arquitetura"',
             'id="roadmap"',
             'src="app.js"',
+            'src="states.js"',
+            'data-states-demo',
         ):
             self.assertIn(needle, index)
         for needle in (
@@ -78,6 +82,14 @@ class SiteTest(unittest.TestCase):
             'href="index.html"',
         ):
             self.assertIn(needle, kore)
+        for needle in (
+            'src="states.js"',
+            'src="runs.js"',
+            "data-runs-list",
+            "data-run-detail",
+            'id="api-base"',
+        ):
+            self.assertIn(needle, runs)
 
     @unittest.skipIf(find_browser() is None, "navegador headless indisponivel")
     def test_screenshots_duas_larguras(self):

@@ -21,6 +21,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import unquote
 
 from agent import execute_run, execute_self_improve
 from prompts import SELF_IMPROVE_GOAL
@@ -29,6 +30,17 @@ from store import RunStore
 from tools import TOOL_SCHEMAS
 
 API_DIR = os.path.dirname(os.path.abspath(__file__))
+DOCS_DIR = os.path.join(API_DIR, "docs")
+STATIC_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".md": "text/markdown; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+}
 STORE = None
 TOKEN = None
 EXECUTOR = ThreadPoolExecutor(max_workers=8)
@@ -258,6 +270,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _dispatch(self, method):
         path = self.path.split("?", 1)[0]
+        if method == "GET" and self._serve_static(path):
+            return
         if TOKEN and path != "/health":
             if self.headers.get("Authorization") != f"Bearer {TOKEN}":
                 self._json(401, {"error": "unauthorized"})
@@ -270,6 +284,31 @@ class Handler(BaseHTTPRequestHandler):
                 handler(self, match)
                 return
         self._json(404, {"error": "not found", "path": path})
+
+    def _serve_static(self, path):
+        """Serve docs/ em /docs/ na mesma origem da API (sem CORS)."""
+        prefix = "/docs/"
+        if not path.startswith(prefix):
+            return False
+        rel = unquote(path[len(prefix):]) or "index.html"
+        if "\x00" in rel:
+            return False
+        root = os.path.normpath(DOCS_DIR)
+        target = os.path.normpath(os.path.join(root, rel.replace("/", os.sep)))
+        if target != root and not target.startswith(root + os.sep):
+            return False
+        if not os.path.isfile(target):
+            return False
+        ctype = STATIC_TYPES.get(os.path.splitext(target)[1].lower(), "application/octet-stream")
+        with open(target, "rb") as f:
+            data = f.read()
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+        return True
 
     def _body(self):
         length = int(self.headers.get("Content-Length") or 0)

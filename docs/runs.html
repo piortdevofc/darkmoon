@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runs ao vivo — Dark Moon</title>
+  <meta name="description" content="Acompanhe os runs do Dark Moon: lista, detalhe, eventos SSE em tempo real, cancelamento e limpeza.">
+  <meta property="og:title" content="Runs ao vivo — Dark Moon">
+  <meta property="og:description" content="Lista, detalhe e stream SSE dos runs do Dark Moon direto da API local.">
+  <meta property="og:url" content="https://piortdevofc.github.io/darkmoon/runs.html">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#050507">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z' fill='%238b5cf6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#topo">Pular para o conteúdo</a>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav-brand" href="index.html" aria-label="Dark Moon">
+      <svg class="moon" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z"/></svg>
+      <span>DARK MOON</span>
+    </a>
+    <nav class="nav-links" aria-label="Seções">
+      <a href="index.html">Início</a>
+      <a href="index.html#quickstart">Quickstart</a>
+      <a href="index.html#endpoints">Endpoints</a>
+      <a href="kore.html">Guia Kore</a>
+      <a href="runs.html" aria-current="page">Runs ao vivo</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/piortdevofc/darkmoon" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </header>
+
+  <main>
+    <section class="hero guide-hero" id="topo">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <p class="eyebrow">RUNS · AO VIVO</p>
+      <h1 class="guide-title">Runs ao vivo<span class="dot">.</span></h1>
+      <p class="hero-sub">
+        Lista, detalhe e stream SSE direto da API local. Os estados de carregando, vazio e falha
+        são os mesmos componentes reutilizáveis do site (<code>states.js</code>).
+      </p>
+      <div class="runs-toolbar">
+        <label class="field">
+          <span>API</span>
+          <input id="api-base" type="url" inputmode="url" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Token (opcional)</span>
+          <input id="api-token" type="password" autocomplete="off" placeholder="AGENT_API_TOKEN">
+        </label>
+        <button class="button primary" id="refresh" type="button">Atualizar</button>
+      </div>
+      <p class="section-note">
+        Mesma origem? Abra <code>http://127.0.0.1:8787/docs/runs.html</code> com a API no ar
+        (<code>python server.py --port 8787</code>) e ela já fala com o servidor certo.
+      </p>
+    </section>
+
+    <section class="section" aria-label="Runs">
+      <div class="runs-layout">
+        <div class="runs-panel">
+          <div class="runs-panel-head">
+            <span class="live-dot" aria-hidden="true"></span>
+            <p class="side-title">runs</p>
+            <span class="pill" id="runs-count">—</span>
+          </div>
+          <div class="runs-list" data-runs-list></div>
+        </div>
+        <aside class="runs-panel" aria-label="Detalhe do run">
+          <div class="runs-panel-head">
+            <p class="side-title">detalhe</p>
+            <span class="pill" id="run-status">—</span>
+          </div>
+          <div class="runs-detail" data-run-detail></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <span class="footer-brand"><svg class="moon" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z"/></svg> DARK MOON</span>
+      <span class="footer-links">
+        <a class="footer-link" href="https://github.com/piortdevofc/darkmoon" target="_blank" rel="noopener noreferrer">github.com/piortdevofc/darkmoon ↗</a>
+        <a class="footer-link" href="kore.html">Guia Kore</a>
+      </span>
+      <span class="footer-meta">MIT · Python 3.9+ · zero dependências</span>
+    </div>
+    <p class="disclaimer">
+      Ferramenta que executa comandos reais na máquina. O autor não se responsabiliza pelos atos cometidos com ela,
+      nem por danos diretos ou indiretos decorrentes do uso. Use apenas em máquinas que você possui ou tem
+      autorização explícita para operar. Você é o único responsável pelo que executar.
+    </p>
+  </footer>
+
+  <script src="states.js"></script>
+  <script src="runs.js"></script>
+</body>
+</html>
