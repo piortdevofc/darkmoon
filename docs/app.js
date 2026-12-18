@@ -71,9 +71,14 @@ document.querySelectorAll(".copy").forEach((btn) => {
 
 /* ---------- reveal no scroll ---------- */
 const revealables = document.querySelectorAll(
-  ".card, .flow li, .panel, .codeblock, .table-wrap, .faq > div, .stat, .improve-flow li",
+  ".card, .flow li, .panel, .codeblock, .table-wrap, .faq > div, .stat, .improve-flow li, .roadmap li, .chip",
 )
 revealables.forEach((el) => el.classList.add("reveal"))
+document.querySelectorAll(".grid, .flow, .roadmap, .chips, .improve-flow, .faq, .stats").forEach((parent) => {
+  ;[...parent.children].forEach((child, i) => {
+    if (child.classList.contains("reveal")) child.style.transitionDelay = `${Math.min(i, 8) * 50}ms`
+  })
+})
 const io = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
@@ -95,5 +100,45 @@ document.querySelectorAll(".step button").forEach((btn) => {
     btn.setAttribute("aria-expanded", String(open))
   })
 })
+
+/* ---------- scroll: nav + barra de progresso ---------- */
+const nav = document.querySelector(".nav")
+const progress = document.querySelector(".progress")
+const onScroll = () => {
+  if (nav) nav.classList.toggle("scrolled", window.scrollY > 12)
+  if (progress) {
+    const max = document.documentElement.scrollHeight - window.innerHeight
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`
+  }
+}
+onScroll()
+window.addEventListener("scroll", onScroll, { passive: true })
+
+/* ---------- contagem dos numeros ---------- */
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+if (!reduceMotion) {
+  const counterIO = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        counterIO.unobserve(entry.target)
+        const el = entry.target
+        const text = el.textContent.trim()
+        const target = parseInt(text, 10)
+        if (Number.isNaN(target)) return
+        const start = performance.now()
+        const tick = (now) => {
+          const t = Math.min((now - start) / 900, 1)
+          el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))))
+          if (t < 1) requestAnimationFrame(tick)
+          else el.textContent = text
+        }
+        requestAnimationFrame(tick)
+      })
+    },
+    { threshold: 0.4 },
+  )
+  document.querySelectorAll(".stat b").forEach((el) => counterIO.observe(el))
+}
 
 typeTerminal()

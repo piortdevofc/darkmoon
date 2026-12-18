@@ -60,7 +60,7 @@ class SiteTest(unittest.TestCase):
             kore = f.read()
 
         for needle in (
-            "https://github.com/piortdevofc/Dark-Moon",
+            "https://github.com/piortdevofc/darkmoon",
             'href="kore.html"',
             'id="recursos"',
             'id="provedores"',
@@ -72,7 +72,7 @@ class SiteTest(unittest.TestCase):
             self.assertIn(needle, index)
         for needle in (
             "https://github.com/RyanNXZ9/Kore",
-            "https://github.com/piortdevofc/Dark-Moon",
+            "https://github.com/piortdevofc/darkmoon",
             "dark_moon_run",
             "AGENT_API_TOKEN",
             'href="index.html"',
