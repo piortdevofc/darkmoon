@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dark Moon — o agente autônomo que insiste até conseguir</title>
+  <meta name="description" content="Dark Moon: agente autônomo local via HTTP com shell real, retries e auto-melhoria com rollback. Skill e plugin para os modelos do IDE.">
+  <meta name="theme-color" content="#050507">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z' fill='%238b5cf6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav-brand" href="#topo" aria-label="Dark Moon">
+      <svg class="moon" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z"/></svg>
+      <span>DARK MOON</span>
+    </a>
+    <nav class="nav-links" aria-label="Seções">
+      <a href="#recursos">Recursos</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#endpoints">Endpoints</a>
+      <a href="#skill">Skill &amp; plugin</a>
+      <a href="#auto-melhoria">Auto-melhoria</a>
+    </nav>
+    <a class="nav-cta" href="#quickstart">Começar</a>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="topo">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <p class="eyebrow">AGENTE AUTÔNOMO · LOCAL · OPEN SOURCE · MIT</p>
+      <h1 class="wordmark"><span>DARK</span><span class="grad">MOON</span></h1>
+      <p class="hero-tagline">O agente autônomo que insiste até conseguir.</p>
+      <p class="hero-sub">
+        Recebe um objetivo, executa de verdade e valida o resultado. Shell real, leitura e escrita de arquivos,
+        retries reais e rollback automático quando algo quebra.
+      </p>
+      <div class="hero-actions">
+        <a class="button primary" href="#quickstart">Rodar agora</a>
+        <a class="button ghost" href="#recursos">Ver recursos</a>
+      </div>
+
+      <div class="terminal" aria-label="Exemplo de run">
+        <div class="terminal-bar">
+          <span class="dots"><i></i><i></i><i></i></span>
+          <span class="terminal-title">dark moon · run ao vivo</span>
+        </div>
+        <pre class="terminal-body" id="terminal"><code></code></pre>
+      </div>
+      <p class="caption"><span>Intenção vira execução.</span><span>DARK MOON</span></p>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats" aria-label="Números do projeto">
+      <div class="stat"><b>0</b><span>dependências</span></div>
+      <div class="stat"><b>6</b><span>tools no run</span></div>
+      <div class="stat"><b>4</b><span>tools no IDE</span></div>
+      <div class="stat"><b>9</b><span>testes de integração</span></div>
+      <div class="stat"><b>MIT</b><span>licença</span></div>
+    </section>
+
+    <!-- RECURSOS -->
+    <section class="section" id="recursos">
+      <div class="section-head">
+        <p class="eyebrow">RECURSOS</p>
+        <h2>Tudo o que um run precisa<span class="dot">.</span></h2>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>Loop autônomo</h3>
+          <p>Age, observa o resultado real e corrige a rota. Erro não encerra o run: vira observação e o agente tenta outra abordagem até concluir ou atingir <code>max_steps</code>.</p>
+        </article>
+        <article class="card">
+          <h3>Modo script sem modelo</h3>
+          <p>Uma lista de passos determinísticos com retries por passo. A API funciona sozinha, sem depender de nenhum LLM.</p>
+        </article>
+        <article class="card">
+          <h3>Tools reais</h3>
+          <p><code>shell</code>, <code>read</code>, <code>write</code>, <code>patch</code>, <code>list</code> e <code>fetch</code> executadas no diretório de trabalho do run.</p>
+        </article>
+        <article class="card">
+          <h3>Runs persistentes</h3>
+          <p>Cada run guarda histórico de passos em disco e transmite eventos por SSE. Acompanhe por id, cancele e apague quando quiser.</p>
+        </article>
+        <article class="card">
+          <h3>Auto-melhoria com rollback</h3>
+          <p>O agente edita o próprio código-fonte, roda a suíte e só mantém a mudança se tudo ficar verde. Se quebrar, o snapshot volta automaticamente.</p>
+        </article>
+        <article class="card">
+          <h3>Skill + plugin do IDE</h3>
+          <p>Qualquer modelo do OpenCode dirige a API pela skill <code>dark-moon</code> ou pelas tools <code>dark_moon_*</code> registradas pelo plugin.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section class="section" id="como-funciona">
+      <div class="section-head">
+        <p class="eyebrow">COMO FUNCIONA</p>
+        <h2>Age. Observa. Insiste<span class="dot">.</span></h2>
+      </div>
+      <ol class="flow">
+        <li>
+          <span class="num">01</span>
+          <h3>Descreva o objetivo</h3>
+          <p>Um <code>goal</code> em linguagem natural (modo LLM) ou uma lista de <code>steps</code> (modo script).</p>
+        </li>
+        <li>
+          <span class="num">02</span>
+          <h3>Executa de verdade</h3>
+          <p>O agente escolhe a tool, a API executa no seu diretório e devolve a saída real como observação.</p>
+        </li>
+        <li>
+          <span class="num">03</span>
+          <h3>Valida e insiste</h3>
+          <p>Falhou? Lê o erro, muda a abordagem e tenta de novo. Só encerra quando conclui ou explica o bloqueio.</p>
+        </li>
+      </ol>
+      <div class="codeblock">
+        <button class="copy" data-copy="#steps-json" aria-label="Copiar">copiar</button>
+        <pre id="steps-json"><code>[
+  {"tool": "write", "input": {"path": "tmp/hello.txt", "content": "oi"}},
+  {"tool": "shell", "input": {"command": "python -c \"print(open('tmp/hello.txt').read())\""}},
+  {"tool": "read",  "input": {"path": "tmp/hello.txt"}}
+]</code></pre>
+      </div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section class="section" id="quickstart">
+      <div class="section-head">
+        <p class="eyebrow">QUICKSTART</p>
+        <h2>Sem instalar nada<span class="dot">.</span></h2>
+      </div>
+      <div class="quick-grid">
+        <div class="codeblock">
+          <span class="codeblock-label">subir o servidor</span>
+          <button class="copy" data-copy="#qs-server" aria-label="Copiar">copiar</button>
+          <pre id="qs-server"><code>python server.py --port 8787
+# dark moon em http://127.0.0.1:8787 | auth: off</code></pre>
+        </div>
+        <div class="codeblock">
+          <span class="codeblock-label">disparar um run</span>
+          <button class="copy" data-copy="#qs-run" aria-label="Copiar">copiar</button>
+          <pre id="qs-run"><code>python agent_cli.py run --cwd . --steps steps.json --wait
+# exit 0 = succeeded</code></pre>
+        </div>
+        <div class="codeblock">
+          <span class="codeblock-label">rodar os testes</span>
+          <button class="copy" data-copy="#qs-test" aria-label="Copiar">copiar</button>
+          <pre id="qs-test"><code>python -m unittest discover -s tests -v
+# Ran 9 tests ... OK</code></pre>
+        </div>
+        <div class="codeblock">
+          <span class="codeblock-label">modo LLM (opcional)</span>
+          <button class="copy" data-copy="#qs-llm" aria-label="Copiar">copiar</button>
+          <pre id="qs-llm"><code>$env:AGENT_BASE_URL = "https://api.openai.com/v1"
+$env:AGENT_API_KEY  = "sk-..."
+$env:AGENT_MODEL    = "gpt-4o-mini"</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENDPOINTS -->
+    <section class="section" id="endpoints">
+      <div class="section-head">
+        <p class="eyebrow">ENDPOINTS</p>
+        <h2>HTTP puro, JSON e SSE<span class="dot">.</span></h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Rota</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td><span class="m get">GET</span></td><td><code>/health</code></td><td>liveness</td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/v1/tools</code></td><td>schemas das tools</td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/v1/runs</code></td><td>cria e dispara um run</td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/v1/runs</code></td><td>lista runs</td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/v1/runs/{id}</code></td><td>estado completo do run</td></tr>
+            <tr><td><span class="m get">GET</span></td><td><code>/v1/runs/{id}/events</code></td><td>stream SSE de eventos</td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/v1/runs/{id}/cancel</code></td><td>pede cancelamento</td></tr>
+            <tr><td><span class="m del">DELETE</span></td><td><code>/v1/runs/{id}</code></td><td>cancela e apaga</td></tr>
+            <tr><td><span class="m post">POST</span></td><td><code>/v1/self-improve</code></td><td>auto-melhoria do próprio código (com rollback)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SKILL -->
+    <section class="section" id="skill">
+      <div class="section-head">
+        <p class="eyebrow">SKILL &amp; PLUGIN</p>
+        <h2>Feito para os modelos do IDE<span class="dot">.</span></h2>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3>Skill <code>dark-moon</code></h3>
+          <p>Ensina qualquer modelo do OpenCode a dirigir a API pelo CLI cliente: <code>run</code>, <code>status</code>, <code>watch</code>, <code>cancel</code>, <code>list</code>.</p>
+          <p class="path">~/.config/opencode/skills/dark-moon/SKILL.md</p>
+        </div>
+        <div class="panel">
+          <h3>Plugin <code>dark-moon</code></h3>
+          <p>Registra as tools nativas no IDE para o modelo chamar direto, sem shell:</p>
+          <ul class="tool-list">
+            <li><code>dark_moon_run</code></li>
+            <li><code>dark_moon_status</code></li>
+            <li><code>dark_moon_cancel</code></li>
+            <li><code>dark_moon_list</code></li>
+          </ul>
+          <p class="path">~/.config/opencode/plugins/dark-moon/index.js</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTO-MELHORIA -->
+    <section class="section" id="auto-melhoria">
+      <div class="section-head">
+        <p class="eyebrow">AUTO-MELHORIA</p>
+        <h2>Ela mesma se audita e se conserta<span class="dot">.</span></h2>
+      </div>
+      <div class="improve">
+        <ol class="improve-flow">
+          <li><span class="tag">snapshot</span> cópia de <code>*.py</code> + <code>tests/</code></li>
+          <li><span class="tag">pesquisa</span> web pública quando útil: docs, OWASP, CVEs, GitHub</li>
+          <li><span class="tag">mudança</span> uma melhoria concreta, no estilo do projeto</li>
+          <li><span class="tag">gate</span> a suíte roda de novo</li>
+          <li><span class="tag">rollback</span> quebrou? volta o snapshot automaticamente</li>
+        </ol>
+        <div class="codeblock">
+          <button class="copy" data-copy="#improve-cmd" aria-label="Copiar">copiar</button>
+          <pre id="improve-cmd"><code>curl.exe -s -X POST http://127.0.0.1:8787/v1/self-improve `
+  -H "Content-Type: application/json" `
+  -d '{"goal":"foque em robustez","max_steps":30}'</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="section-head">
+        <p class="eyebrow">PERGUNTAS</p>
+        <h2>O que operadores perguntam<span class="dot">.</span></h2>
+      </div>
+      <dl class="faq">
+        <div><dt>Preciso de um modelo para usar?</dt><dd>Não. O modo script roda sem nenhum modelo. O modo LLM é opcional e usa o provedor que você configurar.</dd></div>
+        <div><dt>Ela roda comandos reais?</dt><dd>Sim: shell real com as permissões do processo do servidor. Use em máquina própria ou com autorização explícita.</dd></div>
+        <div><dt>A auto-melhoria pode quebrar o projeto?</dt><dd>Não fica quebrado: snapshot antes, suíte depois e rollback automático se algo falhar.</dd></div>
+        <div><dt>Onde ficam os runs?</dt><dd>Em <code>data/runs/&lt;id&gt;/run.json</code> e <code>events.jsonl</code>, com o stream completo de eventos.</dd></div>
+        <div><dt>Qual a licença?</dt><dd>MIT.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <span class="footer-brand"><svg class="moon" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z"/></svg> DARK MOON</span>
+      <span class="footer-meta">MIT · Python 3.9+ · zero dependências</span>
+    </div>
+    <p class="disclaimer">
+      Ferramenta que executa comandos reais na máquina. O autor não se responsabiliza pelos atos cometidos com ela,
+      nem por danos diretos ou indiretos decorrentes do uso. Use apenas em máquinas que você possui ou tem
+      autorização explícita para operar. Você é o único responsável pelo que executar.
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

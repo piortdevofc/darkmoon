@@ -140,6 +140,15 @@ Requer provedor LLM configurado. Backups em `data/backups/<run-id>/`.
 
 `server.py` carrega um `.env` local se existir (veja `.env.example`).
 
+## Site
+
+Página do projeto em `docs/` (HTML/CSS/JS estático, zero dependências), pronta para GitHub Pages:
+
+```powershell
+python -m http.server 8899 --directory docs
+# abra http://127.0.0.1:8899
+```
+
 ## Estrutura
 
 ```
