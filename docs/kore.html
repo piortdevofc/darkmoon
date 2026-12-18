@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guia Kore — usar o Dark Moon no Kore IDE</title>
+  <meta name="description" content="Guia passo a passo para usar o Dark Moon dentro do Kore IDE: servidor local, skill, plugin e tools dark_moon_*.">
+  <meta name="theme-color" content="#050507">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z' fill='%238b5cf6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav-brand" href="index.html" aria-label="Dark Moon">
+      <svg class="moon" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z"/></svg>
+      <span>DARK MOON</span>
+    </a>
+    <nav class="nav-links" aria-label="Seções">
+      <a href="index.html">Início</a>
+      <a href="index.html#quickstart">Quickstart</a>
+      <a href="index.html#endpoints">Endpoints</a>
+      <a href="kore.html" aria-current="page">Guia Kore</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/piortdevofc/Dark-Moon" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+  </header>
+
+  <main>
+    <section class="hero guide-hero" id="topo">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <p class="eyebrow">GUIA · KORE IDE</p>
+      <h1 class="guide-title">Dark Moon no Kore<span class="dot">.</span></h1>
+      <p class="hero-sub">
+        O Kore é o cliente desktop do Dark Moon: um IDE com agentes, skills e plugins.
+        Este guia deixa a API, a skill e o plugin funcionando dentro dele em quatro passos.
+      </p>
+      <div class="hero-actions">
+        <a class="button primary" href="#passo-1">Começar o guia</a>
+        <a class="button ghost" href="https://github.com/RyanNXZ9/Kore" target="_blank" rel="noopener noreferrer">Repo do Kore ↗</a>
+      </div>
+    </section>
+
+    <section class="section" id="como-funciona-no-kore">
+      <div class="section-head">
+        <p class="eyebrow">COMO AS PEÇAS SE ENCAIXAM</p>
+        <h2>Três camadas, uma ferramenta<span class="dot">.</span></h2>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>1 · API local</h3>
+          <p><code>server.py</code> escuta em <code>127.0.0.1:8787</code> e executa os runs: shell, arquivos e fetch. É ela quem age.</p>
+        </article>
+        <article class="card">
+          <h3>2 · Skill</h3>
+          <p>Um <code>SKILL.md</code> que ensina o modelo do Kore <em>quando e como</em> chamar a API pelo CLI ou pelas tools.</p>
+        </article>
+        <article class="card">
+          <h3>3 · Plugin</h3>
+          <p>Um módulo do IDE que registra as tools nativas <code>dark_moon_run</code>, <code>dark_moon_status</code>, <code>dark_moon_cancel</code> e <code>dark_moon_list</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="passo-1">
+      <div class="section-head">
+        <p class="eyebrow">PASSO 1</p>
+        <h2>Subir a API<span class="dot">.</span></h2>
+      </div>
+      <div class="codeblock">
+        <button class="copy" data-copy="#k1" aria-label="Copiar">copiar</button>
+        <pre id="k1"><code>cd "D:\projetos piort\api"
+python server.py --port 8787
+# dark moon em http://127.0.0.1:8787 | auth: off</code></pre>
+      </div>
+      <p class="section-note">Deixe rodando enquanto usar o IDE. Para auth, defina <code>AGENT_API_TOKEN</code> (a skill e o plugin repassam via <code>--token</code>/<code>AGENT_API_TOKEN</code>).</p>
+    </section>
+
+    <section class="section" id="passo-2">
+      <div class="section-head">
+        <p class="eyebrow">PASSO 2</p>
+        <h2>Instalar a skill<span class="dot">.</span></h2>
+      </div>
+      <div class="codeblock">
+        <button class="copy" data-copy="#k2" aria-label="Copiar">copiar</button>
+        <pre id="k2"><code># Windows
+Copy-Item "D:\projetos piort\api\skills\dark-moon" `
+  "$env:USERPROFILE\.config\opencode\skills\dark-moon" -Recurse -Force</code></pre>
+      </div>
+      <p class="section-note">O Kore carrega skills dessa pasta automaticamente (Configurações → Skills lista as ativas). A skill aparece como <code>dark-moon</code>.</p>
+    </section>
+
+    <section class="section" id="passo-3">
+      <div class="section-head">
+        <p class="eyebrow">PASSO 3</p>
+        <h2>Instalar o plugin<span class="dot">.</span></h2>
+      </div>
+      <div class="codeblock">
+        <button class="copy" data-copy="#k3" aria-label="Copiar">copiar</button>
+        <pre id="k3"><code>Copy-Item "D:\projetos piort\api\plugin\dark-moon" `
+  "$env:USERPROFILE\.config\opencode\plugins\dark-moon" -Recurse -Force</code></pre>
+      </div>
+      <p class="section-note">O diretório de plugins carrega sozinho. Se preferir registrar por caminho, adicione <code>"C:\\Users\\&lt;voce&gt;\\.config\\opencode\\plugins\\dark-moon"</code> ao array <code>plugins</code> do <code>opencode.json</code>. As tools <code>dark_moon_*</code> passam a aparecer para o modelo.</p>
+    </section>
+
+    <section class="section" id="passo-4">
+      <div class="section-head">
+        <p class="eyebrow">PASSO 4</p>
+        <h2>Usar no chat<span class="dot">.</span></h2>
+      </div>
+      <div class="panel">
+        <h3>Frases que funcionam</h3>
+        <ul class="tool-list">
+          <li>“Use a skill <code>dark-moon</code> para rodar os testes do projeto <code>D:\meu-projeto</code>.”</li>
+          <li>“Chame <code>dark_moon_run</code> com este objetivo: ...”</li>
+          <li>“Acompanhe o run <code>run_xxx</code> com <code>dark_moon_status</code> e me mostre os passos.”</li>
+          <li>“Cancele o run <code>run_xxx</code>.”</li>
+        </ul>
+        <p>O modelo escolhe a tool certa; você também pode rodar o CLI você mesmo:</p>
+      </div>
+      <div class="codeblock">
+        <button class="copy" data-copy="#k4" aria-label="Copiar">copiar</button>
+        <pre id="k4"><code>python agent_cli.py run --goal "implemente X e rode os testes" --cwd "D:\meu-projeto" --wait
+python agent_cli.py status &lt;id&gt;
+python agent_cli.py list</code></pre>
+      </div>
+    </section>
+
+    <section class="section" id="modelo-opcional">
+      <div class="section-head">
+        <p class="eyebrow">OPCIONAL</p>
+        <h2>Modo LLM dentro do run<span class="dot">.</span></h2>
+      </div>
+      <p class="section-sub">A API não exige modelo: o modo script roda sozinho. Se quiser o loop autônomo de verdade, aponte um provedor OpenAI-compatible:</p>
+      <div class="codeblock">
+        <button class="copy" data-copy="#k5" aria-label="Copiar">copiar</button>
+        <pre id="k5"><code># .env na pasta da API (ou variáveis de ambiente)
+AGENT_BASE_URL=https://api.openai.com/v1
+AGENT_API_KEY=sk-...
+AGENT_MODEL=gpt-4o-mini</code></pre>
+      </div>
+      <p class="section-note">Funciona igual com Ollama, LM Studio, OpenRouter, Groq, vLLM e qualquer endpoint compatível.</p>
+    </section>
+
+    <section class="section" id="auto-melhoria-kore">
+      <div class="section-head">
+        <p class="eyebrow">BÔNUS</p>
+        <h2>Auto-melhoria pelo IDE<span class="dot">.</span></h2>
+      </div>
+      <p class="section-sub">Com provedor configurado, peça no chat:</p>
+      <div class="panel">
+        <p>“Rode a auto-melhoria do Dark Moon com foco em robustez do parser.”</p>
+      </div>
+      <p class="section-note">Ou direto: <code>POST /v1/self-improve</code> com <code>{"goal": "foque em robustez", "max_steps": 30}</code>. Snapshot antes, suíte depois, rollback automático se quebrar. Backups em <code>data/backups/&lt;run-id&gt;/</code>.</p>
+    </section>
+
+    <section class="section" id="troubleshooting">
+      <div class="section-head">
+        <p class="eyebrow">TROUBLESHOOTING</p>
+        <h2>Quando algo não aparece<span class="dot">.</span></h2>
+      </div>
+      <dl class="faq">
+        <div><dt>A tool <code>dark_moon_*</code> não aparece</dt><dd>o plugin é carregado por diretório; confirme o caminho e use <code>/reload</code> ou reabra o Kore. Veja os logs do servidor do IDE.</dd></div>
+        <div><dt>A skill não está na lista</dt><dd>precisa existir <code>skills\dark-moon\SKILL.md</code> com o frontmatter <code>name</code> e <code>description</code>.</dd></div>
+        <div><dt>Erro “Dark Moon indisponível”</dt><dd>a API não está no ar: rode <code>python server.py --port 8787</code> e teste <code>http://127.0.0.1:8787/health</code>.</dd></div>
+        <div><dt>401 unauthorized</dt><dd>a API exige token: configure <code>AGENT_API_TOKEN</code> no ambiente do CLI/plugin e no servidor.</dd></div>
+        <div><dt>Porta ocupada</dt><dd>use <code>--port 8788</code> no servidor e <code>AGENT_API_URL=http://127.0.0.1:8788</code> no cliente.</dd></div>
+        <div><dt>Onde ficam os runs</dt><dd><code>data\runs\&lt;id&gt;\run.json</code> e <code>events.jsonl</code> na pasta da API.</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="publicar-plugin">
+      <div class="section-head">
+        <p class="eyebrow">EXTRA</p>
+        <h2>Publicar na loja do Kore<span class="dot">.</span></h2>
+      </div>
+      <p class="section-sub">O Kore tem loja de plugins da comunidade. Para publicar o Dark Moon:</p>
+      <ol class="improve-flow">
+        <li><span class="tag">1</span> adicione um manifesto <code>kore.json</code> no diretório do plugin</li>
+        <li><span class="tag">2</span> abra <code>kore-plugins.vercel.app</code> e entre com Discord</li>
+        <li><span class="tag">3</span> informe o link do repositório GitHub com o manifesto</li>
+        <li><span class="tag">4</span> o plugin entra na biblioteca e é instalado em 1 clique dentro do Kore</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-top">
+      <span class="footer-brand"><svg class="moon" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z"/></svg> DARK MOON</span>
+      <span class="footer-links">
+        <a class="footer-link" href="https://github.com/piortdevofc/Dark-Moon" target="_blank" rel="noopener noreferrer">github.com/piortdevofc/Dark-Moon ↗</a>
+        <a class="footer-link" href="https://github.com/RyanNXZ9/Kore" target="_blank" rel="noopener noreferrer">github.com/RyanNXZ9/Kore ↗</a>
+      </span>
+      <span class="footer-meta">MIT · Python 3.9+ · zero dependências</span>
+    </div>
+    <p class="disclaimer">
+      Ferramenta que executa comandos reais na máquina. O autor não se responsabiliza pelos atos cometidos com ela,
+      nem por danos diretos ou indiretos decorrentes do uso. Use apenas em máquinas que você possui ou tem
+      autorização explícita para operar. Você é o único responsável pelo que executar.
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

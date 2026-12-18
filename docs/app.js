@@ -87,4 +87,13 @@ const io = new IntersectionObserver(
 )
 revealables.forEach((el) => io.observe(el))
 
+/* ---------- passos expansíveis ---------- */
+document.querySelectorAll(".step button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const step = btn.closest(".step")
+    const open = step.classList.toggle("open")
+    btn.setAttribute("aria-expanded", String(open))
+  })
+})
+
 typeTerminal()

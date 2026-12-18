@@ -24,8 +24,9 @@
       <a href="#endpoints">Endpoints</a>
       <a href="#skill">Skill &amp; plugin</a>
       <a href="#auto-melhoria">Auto-melhoria</a>
+      <a href="kore.html">Guia Kore</a>
     </nav>
-    <a class="nav-cta" href="#quickstart">Começar</a>
+    <a class="nav-cta" href="https://github.com/piortdevofc/Dark-Moon" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </header>
 
   <main>
@@ -42,6 +43,7 @@
       <div class="hero-actions">
         <a class="button primary" href="#quickstart">Rodar agora</a>
         <a class="button ghost" href="#recursos">Ver recursos</a>
+        <a class="button ghost" href="https://github.com/piortdevofc/Dark-Moon" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
 
       <div class="terminal" aria-label="Exemplo de run">
@@ -238,6 +240,156 @@ $env:AGENT_MODEL    = "gpt-4o-mini"</code></pre>
       </div>
     </section>
 
+    <!-- PROVEDORES -->
+    <section class="section" id="provedores">
+      <div class="section-head">
+        <p class="eyebrow">PROVEDORES</p>
+        <h2>Fala o protocolo de todo mundo<span class="dot">.</span></h2>
+      </div>
+      <p class="section-sub">No modo LLM, qualquer endpoint compatível com <code>/chat/completions</code> funciona:</p>
+      <div class="chips">
+        <span class="chip">OpenAI</span>
+        <span class="chip">OpenRouter</span>
+        <span class="chip">Groq</span>
+        <span class="chip">Together</span>
+        <span class="chip">Ollama</span>
+        <span class="chip">LM Studio</span>
+        <span class="chip">vLLM</span>
+        <span class="chip accent">qualquer OpenAI-compatible</span>
+      </div>
+      <p class="section-note">E o modo script não precisa de nenhum modelo.</p>
+    </section>
+
+    <!-- RUN POR DENTRO -->
+    <section class="section" id="run-por-dentro">
+      <div class="section-head">
+        <p class="eyebrow">UM RUN POR DENTRO</p>
+        <h2>Observável de ponta a ponta<span class="dot">.</span></h2>
+      </div>
+      <div class="inspector">
+        <div class="inspector-main">
+          <div class="inspector-head">
+            <span class="pill ok">succeeded</span>
+            <span class="pill">script</span>
+            <code class="run-id">run_7f3a9c2d1e04</code>
+            <span class="inspector-meta">4 passos · 2 tools · 1 retry</span>
+          </div>
+          <ul class="steps">
+            <li class="step ok">
+              <button type="button" aria-expanded="false">
+                <span class="badge">ok</span><span class="n">#1</span><span class="tool">shell</span>
+                <span class="preview">exit_code=0 · echo cli-ok</span>
+              </button>
+              <pre class="step-out">exit_code=0
+stdout:
+cli-ok</pre>
+            </li>
+            <li class="step err">
+              <button type="button" aria-expanded="false">
+                <span class="badge">ERR</span><span class="n">#2</span><span class="tool">shell</span>
+                <span class="preview">exit_code=1 · suite falhou</span>
+              </button>
+              <pre class="step-out">exit_code=1
+stderr:
+FAILED tests/test_api.py::test_script_run_success</pre>
+            </li>
+            <li class="step ok">
+              <button type="button" aria-expanded="false">
+                <span class="badge">ok</span><span class="n">#3</span><span class="tool">patch</span>
+                <span class="preview">patch aplicado em agent.py</span>
+              </button>
+              <pre class="step-out">patch aplicado (1 ocorrencia) em agent.py</pre>
+            </li>
+            <li class="step ok">
+              <button type="button" aria-expanded="false">
+                <span class="badge">ok</span><span class="n">#4</span><span class="tool">shell</span>
+                <span class="preview">exit_code=0 · Ran 9 tests OK</span>
+              </button>
+              <pre class="step-out">exit_code=0
+stdout:
+Ran 9 tests in 42.9s
+OK</pre>
+            </li>
+          </ul>
+        </div>
+        <aside class="inspector-side">
+          <p class="side-title">events.jsonl (SSE)</p>
+          <pre class="events">status running
+retry  attempt=1 step=2
+step   #2 shell ok=false
+step   #3 patch ok=true
+step   #4 shell ok=true
+status succeeded</pre>
+          <p class="side-title">run.json</p>
+          <pre class="events">{ "status": "succeeded",
+  "mode": "script",
+  "result": "todos os passos concluiram" }</pre>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ARQUITETURA -->
+    <section class="section" id="arquitetura">
+      <div class="section-head">
+        <p class="eyebrow">ARQUITETURA</p>
+        <h2>Pequeno, stdlib, legível<span class="dot">.</span></h2>
+      </div>
+      <div class="arch">
+        <pre class="tree">dark-moon/
+├─ server.py         HTTP + rotas + SSE
+├─ agent.py          loop autonomo (LLM e script)
+├─ provider.py       cliente OpenAI-compatible
+├─ tools.py          shell/read/write/patch/list/fetch
+├─ prompts.py        system prompt
+├─ store.py          persistencia por run
+├─ self_improve.py   snapshot + gate + rollback
+├─ agent_cli.py      CLI cliente
+├─ plugin/dark-moon/ plugin do IDE
+├─ skills/dark-moon/ skill do IDE
+├─ docs/             este site
+└─ tests/            9 testes de integracao</pre>
+        <div class="arch-notes">
+          <p class="note"><b>Loop.</b> Decide → executa → observa → repete. Erro vira contexto, não encerramento.</p>
+          <p class="note"><b>Superfície única.</b> Toda execução passa por <code>tools.py</code>: shell, arquivos e fetch web.</p>
+          <p class="note"><b>Sem estado mágico.</b> Cada run é um diretório em disco: <code>run.json</code> + <code>events.jsonl</code>.</p>
+          <p class="note"><b>Rollback.</b> Auto-melhoria só persiste se a suíte continuar verde.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section class="section" id="roadmap">
+      <div class="section-head">
+        <p class="eyebrow">ROADMAP</p>
+        <h2>O que existe e o que vem<span class="dot">.</span></h2>
+      </div>
+      <ul class="roadmap">
+        <li><span class="tag feat">feito</span> Loop autônomo com retries, modo script sem modelo e SSE</li>
+        <li><span class="tag feat">feito</span> Auto-melhoria com snapshot, gate de testes e rollback</li>
+        <li><span class="tag feat">feito</span> Skill + plugin do IDE e tool <code>fetch</code> para pesquisa web</li>
+        <li><span class="tag next">próximo</span> UI de acompanhamento de runs</li>
+        <li><span class="tag next">próximo</span> Publicação do repositório e do site (GitHub Pages)</li>
+        <li><span class="tag idea">ideia</span> Sandbox opcional de filesystem por run</li>
+        <li><span class="tag idea">ideia</span> Multi-run paralelo configurável</li>
+      </ul>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-band">
+      <div class="cta-inner">
+        <h2>Pronto para operar<span class="dot">.</span></h2>
+        <p>Zero dependências. Um comando.</p>
+        <div class="codeblock">
+          <button class="copy" data-copy="#cta-cmd" aria-label="Copiar">copiar</button>
+          <pre id="cta-cmd"><code>python server.py --port 8787</code></pre>
+        </div>
+        <div class="cta-actions">
+          <a class="button primary" href="https://github.com/piortdevofc/Dark-Moon" target="_blank" rel="noopener noreferrer">Abrir no GitHub ↗</a>
+          <a class="button ghost" href="kore.html">Como usar no Kore</a>
+        </div>
+      </div>
+    </section>
+
     <!-- FAQ -->
     <section class="section" id="faq">
       <div class="section-head">
@@ -257,6 +409,10 @@ $env:AGENT_MODEL    = "gpt-4o-mini"</code></pre>
   <footer class="footer">
     <div class="footer-top">
       <span class="footer-brand"><svg class="moon" viewBox="0 0 32 32" aria-hidden="true"><path d="M22 4a13 13 0 1 0 8 17A11 11 0 0 1 22 4z"/></svg> DARK MOON</span>
+      <span class="footer-links">
+        <a class="footer-link" href="https://github.com/piortdevofc/Dark-Moon" target="_blank" rel="noopener noreferrer">github.com/piortdevofc/Dark-Moon ↗</a>
+        <a class="footer-link" href="kore.html">Guia Kore</a>
+      </span>
       <span class="footer-meta">MIT · Python 3.9+ · zero dependências</span>
     </div>
     <p class="disclaimer">
