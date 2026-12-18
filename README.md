@@ -7,7 +7,7 @@
 
 `Python 3.9+` · `zero dependências` · `Windows / Linux / macOS` · `API HTTP + SSE`
 
-Repo: [github.com/piortdevofc/Dark-Moon](https://github.com/piortdevofc/Dark-Moon) · Guia do Kore: [`docs/kore.html`](docs/kore.html)
+Repo: [github.com/piortdevofc/Dark-Moon](https://github.com/piortdevofc/Dark-Moon) · Guia do Kore: [`docs/kore.html`](docs/kore.html) ou [`GUIA-KORE.md`](GUIA-KORE.md)
 
 ---
 
