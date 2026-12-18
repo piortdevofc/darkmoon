@@ -50,7 +50,14 @@ def h_create_run(req, match):
     except ValueError as exc:
         req._json(400, {"error": str(exc)})
         return
-    goal = (body.get("goal") or "").strip()
+    if not isinstance(body, dict):
+        req._json(400, {"error": "corpo deve ser um objeto JSON"})
+        return
+    goal = body.get("goal")
+    if goal is not None and not isinstance(goal, str):
+        req._json(400, {"error": "'goal' deve ser string"})
+        return
+    goal = (goal or "").strip()
     steps = body.get("steps")
     if isinstance(steps, list):
         steps = [s for s in steps if isinstance(s, dict)]
@@ -59,7 +66,11 @@ def h_create_run(req, match):
     if not goal and not steps:
         req._json(400, {"error": "informe 'goal' ou 'steps'"})
         return
-    cwd = os.path.abspath(os.path.expanduser(body.get("cwd") or os.getcwd()))
+    cwd_raw = body.get("cwd")
+    if cwd_raw is not None and not isinstance(cwd_raw, str):
+        req._json(400, {"error": "'cwd' deve ser string"})
+        return
+    cwd = os.path.abspath(os.path.expanduser(cwd_raw or os.getcwd()))
     if not os.path.isdir(cwd):
         req._json(400, {"error": f"cwd inexistente: {cwd}"})
         return
@@ -70,21 +81,29 @@ def h_create_run(req, match):
                      "ou envie provider no payload"
         })
         return
+    try:
+        max_steps = int(body.get("max_steps") or 40)
+        retries = int(body.get("retries") if body.get("retries") is not None else (2 if steps else 3))
+        timeout = float(body.get("timeout") or 120)
+    except (TypeError, ValueError):
+        req._json(400, {"error": "'max_steps', 'retries' e 'timeout' devem ser numericos"})
+        return
     public_provider = None
     if provider:
         public_provider = {"base_url": provider["base_url"], "model": provider["model"]}
-    run = STORE.create({
+    run, created = STORE.create_idempotent({
         "goal": goal,
         "cwd": cwd,
         "platform": sys.platform,
         "mode": "script" if steps else "llm",
-        "max_steps": int(body.get("max_steps") or 40),
-        "retries": int(body.get("retries") if body.get("retries") is not None else (2 if steps else 3)),
-        "timeout": float(body.get("timeout") or 120),
+        "max_steps": max_steps,
+        "retries": retries,
+        "timeout": timeout,
         "provider": public_provider,
         "steps": steps or [],
-    })
-    EXECUTOR.submit(execute_run, run["id"], STORE, {"provider": provider})
+    }, (req.headers.get("Idempotency-Key") or "").strip() or None)
+    if created:
+        EXECUTOR.submit(execute_run, run["id"], STORE, {"provider": provider})
     req._json(202, run)
 
 
@@ -102,27 +121,42 @@ def h_self_improve(req, match):
         except ValueError as exc:
             req._json(400, {"error": str(exc)})
             return
-    focus = (body.get("goal") or "").strip()
+    if not isinstance(body, dict):
+        req._json(400, {"error": "corpo deve ser um objeto JSON"})
+        return
+    try:
+        max_steps = int(body.get("max_steps") or 30)
+        retries = int(body.get("retries") or 3)
+        timeout = float(body.get("timeout") or 120)
+    except (TypeError, ValueError):
+        req._json(400, {"error": "'max_steps', 'retries' e 'timeout' devem ser numericos"})
+        return
+    focus = body.get("goal")
+    if focus is not None and not isinstance(focus, str):
+        req._json(400, {"error": "'goal' deve ser string"})
+        return
+    focus = (focus or "").strip()
     goal = SELF_IMPROVE_GOAL + (f"\nFOCO PEDIDO PELO OPERADOR: {focus}" if focus else "")
-    run = STORE.create({
+    run, created = STORE.create_idempotent({
         "goal": goal,
         "cwd": API_DIR,
         "platform": sys.platform,
         "mode": "self_improve",
-        "max_steps": int(body.get("max_steps") or 30),
-        "retries": int(body.get("retries") or 3),
-        "timeout": float(body.get("timeout") or 120),
+        "max_steps": max_steps,
+        "retries": retries,
+        "timeout": timeout,
         "provider": {"base_url": provider["base_url"], "model": provider["model"]},
         "steps": [],
-    })
-    EXECUTOR.submit(
-        execute_self_improve,
-        run["id"],
-        STORE,
-        {"provider": provider},
-        API_DIR,
-        os.path.join(STORE.root, "backups", run["id"]),
-    )
+    }, (req.headers.get("Idempotency-Key") or "").strip() or None)
+    if created:
+        EXECUTOR.submit(
+            execute_self_improve,
+            run["id"],
+            STORE,
+            {"provider": provider},
+            API_DIR,
+            os.path.join(STORE.root, "backups", run["id"]),
+        )
     req._json(202, run)
 
 
@@ -292,6 +326,7 @@ def main(argv=None):
         os.environ["AGENT_MODEL"] = args.model
     STORE = RunStore(args.data_dir)
     TOKEN = args.token
+    orphans = STORE.reconcile()
     httpd = ThreadingHTTPServer((args.host, args.port), Handler)
     httpd.daemon_threads = True
     print(
@@ -299,6 +334,8 @@ def main(argv=None):
         f"auth: {'on' if TOKEN else 'off'}",
         flush=True,
     )
+    if orphans:
+        print(f"runs orfaos marcados como failed: {', '.join(orphans)}", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

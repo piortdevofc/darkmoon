@@ -69,6 +69,21 @@ class ApiTest(unittest.TestCase):
         with urllib.request.urlopen(r, timeout=30) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8"))
 
+    def req_raw(self, method, path, body=None, headers=None):
+        """Como req, mas devolve (codigo, json) tambem para respostas de erro."""
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        r = urllib.request.Request(
+            self.base + path,
+            data=data,
+            method=method,
+            headers={"Content-Type": "application/json", **(headers or {})},
+        )
+        try:
+            with urllib.request.urlopen(r, timeout=30) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            return exc.code, json.loads(exc.read().decode("utf-8"))
+
     def wait(self, run_id, timeout=30):
         end = time.time() + timeout
         while time.time() < end:
@@ -83,6 +98,20 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(code, 200)
         for name in ("shell", "read", "write", "patch", "list", "finish"):
             self.assertIn(name, body["tools"])
+
+    def test_docs_estaticos_na_mesma_origem(self):
+        with urllib.request.urlopen(self.base + "/docs/runs.html", timeout=10) as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertIn("text/html", resp.headers.get("Content-Type"))
+            self.assertIn("states.js", resp.read().decode("utf-8"))
+        with urllib.request.urlopen(self.base + "/docs/", timeout=10) as resp:
+            self.assertIn("DARK MOON", resp.read().decode("utf-8"))
+
+    def test_docs_bloqueia_traversal(self):
+        for path in ("/docs/%2e%2e/server.py", "/docs/..%2fserver.py", "/docs/%00index.html"):
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(self.base + path, timeout=10)
+            self.assertEqual(ctx.exception.code, 404, path)
 
     def test_script_run_success(self):
         target = os.path.join(self.tmp, "saida.txt")
@@ -169,6 +198,73 @@ class ApiTest(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as ctx:
             urllib.request.urlopen(r, timeout=10)
         self.assertEqual(ctx.exception.code, 400)
+
+    def test_payload_invalido_retorna_400(self):
+        steps = [{"tool": "shell", "input": {"command": "echo x"}}]
+        casos = [
+            {"goal": "x", "cwd": self.tmp, "steps": steps, "max_steps": "abc"},
+            {"goal": "x", "cwd": self.tmp, "steps": steps, "retries": [1]},
+            {"goal": "x", "cwd": self.tmp, "steps": steps, "timeout": "zzz"},
+            {"goal": 123, "cwd": self.tmp, "steps": steps},
+            {"goal": "x", "cwd": 5, "steps": steps},
+            [],
+        ]
+        for body in casos:
+            code, out = self.req_raw("POST", "/v1/runs", body)
+            self.assertEqual(code, 400, body)
+            self.assertIn("error", out)
+
+    def test_idempotency_key(self):
+        body = {
+            "goal": "idem",
+            "cwd": self.tmp,
+            "steps": [{"tool": "shell", "input": {"command": "echo idem"}}],
+        }
+        code1, run1 = self.req_raw("POST", "/v1/runs", body, {"Idempotency-Key": "chave-teste"})
+        code2, run2 = self.req_raw("POST", "/v1/runs", body, {"Idempotency-Key": "chave-teste"})
+        code3, run3 = self.req_raw("POST", "/v1/runs", body, {"Idempotency-Key": "outra-chave"})
+        self.assertEqual((code1, code2, code3), (202, 202, 202))
+        self.assertEqual(run1["id"], run2["id"])
+        self.assertNotEqual(run1["id"], run3["id"])
+        self.assertEqual(self.wait(run1["id"])["status"], "succeeded")
+
+    def test_reconcile_de_orfao_no_boot(self):
+        tmp = tempfile.mkdtemp(prefix="agentapi_orphan_")
+        data = os.path.join(tmp, "data")
+        for run_id, status in (("run_orphan000001", "running"), ("run_done000000001", "succeeded")):
+            run_dir = os.path.join(data, run_id)
+            os.makedirs(run_dir)
+            with open(os.path.join(run_dir, "run.json"), "w", encoding="utf-8") as f:
+                json.dump({"id": run_id, "status": status, "created_at": time.time()}, f)
+        port = free_port()
+        proc = subprocess.Popen(
+            [
+                sys.executable,
+                os.path.join(API_DIR, "server.py"),
+                "--port", str(port),
+                "--data-dir", data,
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        base = f"http://127.0.0.1:{port}"
+        try:
+            for _ in range(100):
+                try:
+                    urllib.request.urlopen(base + "/health", timeout=1)
+                    break
+                except Exception:
+                    time.sleep(0.1)
+            with urllib.request.urlopen(base + "/v1/runs/run_orphan000001", timeout=10) as resp:
+                orfao = json.loads(resp.read().decode("utf-8"))
+            with urllib.request.urlopen(base + "/v1/runs/run_done000000001", timeout=10) as resp:
+                concluido = json.loads(resp.read().decode("utf-8"))
+        finally:
+            proc.terminate()
+            proc.wait(timeout=5)
+        self.assertEqual(orfao["status"], "failed")
+        self.assertIn("reinicio", orfao["error"])
+        self.assertEqual(concluido["status"], "succeeded")
 
 
 if __name__ == "__main__":

@@ -15,6 +15,8 @@ class RunStore:
         self.root = os.path.abspath(root)
         os.makedirs(self.root, exist_ok=True)
         self._lock = threading.RLock()
+        self._idem = {}
+        self._reindex_idempotency()
 
     def run_dir(self, run_id):
         return os.path.join(self.root, run_id)
@@ -33,6 +35,8 @@ class RunStore:
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(run, f, ensure_ascii=False, indent=1)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, path)
 
     def create(self, data):
@@ -53,6 +57,46 @@ class RunStore:
             os.makedirs(self.run_dir(run_id), exist_ok=True)
             self._write(run_id, run)
         return run
+
+    def create_idempotent(self, data, key):
+        """Cria o run uma unica vez por Idempotency-Key; replay devolve (run, False)."""
+        with self._lock:
+            if key:
+                existing = self._idem.get(key)
+                if existing:
+                    run = self.get(existing)
+                    if run is not None:
+                        return run, False
+            run = self.create(dict(data, idempotency_key=key) if key else data)
+            if key:
+                self._idem[key] = run["id"]
+            return run, True
+
+    def _reindex_idempotency(self):
+        """Reconstroi o indice key -> run_id a partir do disco (sobrevive a restart)."""
+        with self._lock:
+            if not os.path.isdir(self.root):
+                return
+            for name in os.listdir(self.root):
+                run = self.get(name)
+                key = (run or {}).get("idempotency_key")
+                if key and key not in self._idem:
+                    self._idem[key] = name
+
+    def reconcile(self, reason="interrompido por reinicio do servidor"):
+        """Marca runs ativos de um processo anterior como failed (fila e em memoria)."""
+        fixed = []
+        with self._lock:
+            if not os.path.isdir(self.root):
+                return fixed
+            for name in os.listdir(self.root):
+                run = self.get(name)
+                if run and run.get("status") in ("queued", "running"):
+                    run.update(status="failed", error=reason, updated_at=time.time())
+                    self._write(name, run)
+                    self.append_event(name, {"type": "status", "status": "failed", "error": reason})
+                    fixed.append(name)
+        return fixed
 
     def get(self, run_id):
         if not self._safe_id(run_id):
@@ -93,6 +137,8 @@ class RunStore:
                 return
             with open(self.events_path(run_id), "a", encoding="utf-8") as f:
                 f.write(json.dumps(event, ensure_ascii=False) + "\n")
+                f.flush()
+                os.fsync(f.fileno())
 
     def list_runs(self, limit=50):
         out = []
@@ -113,5 +159,8 @@ class RunStore:
             path = self.run_dir(run_id)
             if os.path.isdir(path):
                 shutil.rmtree(path, ignore_errors=True)
+                for key, value in list(self._idem.items()):
+                    if value == run_id:
+                        del self._idem[key]
                 return True
         return False
