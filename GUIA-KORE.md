@@ -3,7 +3,7 @@
 O [Kore](https://github.com/RyanNXZ9/Kore) é o cliente desktop onde o Dark Moon roda como **skill** e **plugin**. Este guia deixa tudo funcionando em quatro passos.
 
 - Site: `docs/index.html` · Guia em página: `docs/kore.html`
-- Repo do Dark Moon: <https://github.com/piortdevofc/Dark-Moon>
+- Repo do Dark Moon: <https://github.com/piortdevofc/darkmoon>
 
 ## Como as peças se encaixam
 
